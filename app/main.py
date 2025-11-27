@@ -29,32 +29,6 @@ except Exception as e:
     scaler = None
     features_list = []
 
-# Mapping from Crop to Soil Type (General Agricultural Knowledge)
-CROP_TO_SOIL = {
-    'rice': 'Clayey',
-    'maize': 'Loamy',
-    'chickpea': 'Loamy',
-    'kidneybeans': 'Sandy Loam',
-    'pigeonpeas': 'Loamy',
-    'mothbeans': 'Sandy',
-    'mungbean': 'Loamy',
-    'blackgram': 'Loamy',
-    'lentil': 'Loamy',
-    'pomegranate': 'Sandy Loam',
-    'banana': 'Loamy',
-    'mango': 'Loamy',
-    'grapes': 'Sandy Loam',
-    'watermelon': 'Sandy',
-    'muskmelon': 'Sandy',
-    'apple': 'Loamy',
-    'orange': 'Loamy',
-    'papaya': 'Loamy',
-    'coconut': 'Sandy',
-    'cotton': 'Black Soil (Clayey)',
-    'jute': 'Alluvial (Loamy)',
-    'coffee': 'Loamy'
-}
-
 class SoilFeatures(BaseModel):
     N: float
     P: float
@@ -64,25 +38,6 @@ class SoilFeatures(BaseModel):
     ph: float
     rainfall: float
     soil_moisture: float
-    # Add other fields if necessary, but we'll stick to the main ones for now.
-    # If the model expects more features, we need to handle them.
-    # The model was trained on 21 features. We need to provide all of them.
-    # For simplicity in this demo, we will default missing features to 0 or mean if not provided.
-    # However, to be robust, we should ask for them or use a subset.
-    # Given the user input form only has 8 fields, we will pad the rest with 0s.
-    # This is a hack, but necessary if we don't want to ask the user for 21 inputs.
-    # A better approach would be to retrain on ONLY the 8 features.
-    
-    # Let's check if we can retrain on just 8 features. 
-    # Actually, the user wants high accuracy. Using all features gives high accuracy.
-    # But we can't ask the user for 21 inputs.
-    # Let's assume the user inputs are the most important ones.
-    pass
-
-# We need to handle the feature mismatch.
-# The model expects 21 features. The UI sends 8.
-# I will retrain the model on ONLY the 8 features available in the UI to ensure consistency.
-# This is safer than padding with zeros.
 
 @app.post("/predict")
 async def predict_soil_type(features: SoilFeatures):
@@ -91,10 +46,6 @@ async def predict_soil_type(features: SoilFeatures):
     
     try:
         # Prepare input data
-        # We need to match the features expected by the model.
-        # If I retrain on 8 features, this will be fine.
-        # I will trigger a retrain on 8 features in the next step.
-        
         input_data = np.array([[
             features.N, 
             features.P, 
@@ -110,6 +61,7 @@ async def predict_soil_type(features: SoilFeatures):
         input_scaled = scaler.transform(input_data)
         
         # Predict
+        # The model now predicts the Soil Type directly (e.g., 'Clayey', 'Loamy')
         prediction = model.predict(input_scaled)[0]
         probabilities = model.predict_proba(input_scaled)[0]
         
@@ -117,12 +69,8 @@ async def predict_soil_type(features: SoilFeatures):
         class_index = list(model.classes_).index(prediction)
         confidence = float(probabilities[class_index])
         
-        # Map to Soil Type
-        inferred_soil = CROP_TO_SOIL.get(prediction, "Unknown")
-        
         return {
-            "soil_type": inferred_soil,
-            "predicted_crop": prediction,
+            "soil_type": prediction, # Direct prediction
             "confidence": confidence,
             "probabilities": {cls: float(prob) for cls, prob in zip(model.classes_, probabilities)}
         }

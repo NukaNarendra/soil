@@ -10,6 +10,32 @@ import os
 # Ensure model directory exists
 os.makedirs('model', exist_ok=True)
 
+# Mapping from Crop to Soil Type (General Agricultural Knowledge)
+CROP_TO_SOIL = {
+    'rice': 'Clayey',
+    'maize': 'Loamy',
+    'chickpea': 'Loamy',
+    'kidneybeans': 'Sandy Loam',
+    'pigeonpeas': 'Loamy',
+    'mothbeans': 'Sandy',
+    'mungbean': 'Loamy',
+    'blackgram': 'Loamy',
+    'lentil': 'Loamy',
+    'pomegranate': 'Sandy Loam',
+    'banana': 'Loamy',
+    'mango': 'Loamy',
+    'grapes': 'Sandy Loam',
+    'watermelon': 'Sandy',
+    'muskmelon': 'Sandy',
+    'apple': 'Loamy',
+    'orange': 'Loamy',
+    'papaya': 'Loamy',
+    'coconut': 'Sandy',
+    'cotton': 'Black Soil (Clayey)',
+    'jute': 'Alluvial (Loamy)',
+    'coffee': 'Loamy'
+}
+
 def train_model():
     print("Loading dataset...")
     try:
@@ -18,12 +44,23 @@ def train_model():
         print("Error: Crop_recommendationV2.csv not found.")
         return
 
+    # Create the 'target_soil_type' column based on the 'label' (Crop)
+    # This aligns the training data with the goal of Soil Classification
+    df['target_soil_type'] = df['label'].map(CROP_TO_SOIL)
+    
+    # Check for any unmapped labels
+    if df['target_soil_type'].isnull().any():
+        print("Warning: Some crops could not be mapped to soil types.")
+        print(df[df['target_soil_type'].isnull()]['label'].unique())
+        return
+
     # Use ONLY the features available in the UI
     feature_cols = ['N', 'P', 'K', 'temperature', 'humidity', 'ph', 'rainfall', 'soil_moisture']
-    target_col = 'label'
+    target_col = 'target_soil_type'
     
     print(f"Features ({len(feature_cols)}): {feature_cols}")
     print(f"Target: {target_col}")
+    print(f"Unique Soil Types: {df[target_col].unique()}")
     
     X = df[feature_cols]
     y = df[target_col]
@@ -37,13 +74,14 @@ def train_model():
     X_test_scaled = scaler.transform(X_test)
     
     # Model Training
-    print("Training Random Forest Classifier on Crops (8 features)...")
+    print("Training Random Forest Classifier for Soil Type...")
     clf = RandomForestClassifier(n_estimators=100, random_state=42)
     clf.fit(X_train_scaled, y_train)
     
     # Evaluation
     y_pred = clf.predict(X_test_scaled)
     print("Model Evaluation:")
+    print(classification_report(y_test, y_pred))
     acc = accuracy_score(y_test, y_pred)
     print(f"Accuracy: {acc:.4f}")
     

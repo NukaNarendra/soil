@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Soil & Crop Recommender</title>
+    <title>Soil Type Classifier</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,8 +14,8 @@
 <body>
     <div class="container">
         <header>
-            <h1>Soil & Crop Recommender</h1>
-            <p>Enter soil and environmental parameters to get soil type and crop recommendations.</p>
+            <h1>Soil Type Classifier</h1>
+            <p>Enter soil and environmental parameters to identify the soil type.</p>
         </header>
 
         <main>
@@ -64,24 +64,20 @@
                         placeholder="e.g. 29">
                 </div>
 
-                <button type="submit" id="predictBtn">Analyze Soil</button>
+                <button type="submit" id="predictBtn">Identify Soil Type</button>
             </form>
 
             <div id="result" class="result-container hidden">
                 <h2>Analysis Result</h2>
 
                 <div class="result-card">
-                    <h3>Inferred Soil Type</h3>
+                    <h3>Predicted Soil Type</h3>
                     <span id="predictedType" class="highlight"></span>
-                </div>
-
-                <div class="result-card">
-                    <h3>Recommended Crop</h3>
-                    <span id="predictedCrop" class="highlight-secondary"></span>
                     <p>Confidence: <span id="confidenceScore"></span>%</p>
                 </div>
 
-                <div id="probabilities" class="probabilities"></div>
+                <!-- Hidden crop details for internal logic -->
+                <div id="probabilities" class="probabilities" style="display:none;"></div>
             </div>
         </main>
     </div>

@@ -44,26 +44,13 @@ document.getElementById('predictionForm').addEventListener('submit', async (e) =
 function displayResult(data) {
     const resultContainer = document.getElementById('result');
     const predictedType = document.getElementById('predictedType');
-    const predictedCrop = document.getElementById('predictedCrop');
     const confidenceScore = document.getElementById('confidenceScore');
-    const probabilitiesDiv = document.getElementById('probabilities');
 
+    // Display Soil Type
     predictedType.innerText = data.soil_type;
-    predictedCrop.innerText = data.predicted_crop.charAt(0).toUpperCase() + data.predicted_crop.slice(1);
+
+    // Display Confidence
     confidenceScore.innerText = (data.confidence * 100).toFixed(1);
-
-    // Show top 3 probabilities
-    const sortedProbs = Object.entries(data.probabilities)
-        .sort(([, a], [, b]) => b - a)
-        .slice(0, 3);
-
-    probabilitiesDiv.innerHTML = '<h3>Top Alternative Crops:</h3>';
-    for (const [type, prob] of sortedProbs) {
-        const probItem = document.createElement('div');
-        probItem.className = 'prob-item';
-        probItem.innerHTML = `<span>${type}</span><span>${(prob * 100).toFixed(1)}%</span>`;
-        probabilitiesDiv.appendChild(probItem);
-    }
 
     resultContainer.classList.remove('hidden');
     resultContainer.scrollIntoView({ behavior: 'smooth' });
