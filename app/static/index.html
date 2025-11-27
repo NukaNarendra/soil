@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soil & Crop Recommender</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Soil & Crop Recommender</h1>
+            <p>Enter soil and environmental parameters to get soil type and crop recommendations.</p>
+        </header>
+
+        <main>
+            <form id="predictionForm">
+                <div class="input-group">
+                    <label for="n">Nitrogen (N)</label>
+                    <input type="number" id="n" name="n" step="0.1" min="0" required placeholder="e.g. 90">
+                </div>
+
+                <div class="input-group">
+                    <label for="p">Phosphorus (P)</label>
+                    <input type="number" id="p" name="p" step="0.1" min="0" required placeholder="e.g. 42">
+                </div>
+
+                <div class="input-group">
+                    <label for="k">Potassium (K)</label>
+                    <input type="number" id="k" name="k" step="0.1" min="0" required placeholder="e.g. 43">
+                </div>
+
+                <div class="input-group">
+                    <label for="temperature">Temperature (°C)</label>
+                    <input type="number" id="temperature" name="temperature" step="0.1" required
+                        placeholder="e.g. 20.8">
+                </div>
+
+                <div class="input-group">
+                    <label for="humidity">Humidity (%)</label>
+                    <input type="number" id="humidity" name="humidity" step="0.1" min="0" max="100" required
+                        placeholder="e.g. 82">
+                </div>
+
+                <div class="input-group">
+                    <label for="ph">pH Level (0-14)</label>
+                    <input type="number" id="ph" name="ph" step="0.1" min="0" max="14" required placeholder="e.g. 6.5">
+                </div>
+
+                <div class="input-group">
+                    <label for="rainfall">Rainfall (mm)</label>
+                    <input type="number" id="rainfall" name="rainfall" step="0.1" min="0" required
+                        placeholder="e.g. 202">
+                </div>
+
+                <div class="input-group">
+                    <label for="soil_moisture">Soil Moisture (%)</label>
+                    <input type="number" id="soil_moisture" name="soil_moisture" step="0.1" min="0" max="100" required
+                        placeholder="e.g. 29">
+                </div>
+
+                <button type="submit" id="predictBtn">Analyze Soil</button>
+            </form>
+
+            <div id="result" class="result-container hidden">
+                <h2>Analysis Result</h2>
+
+                <div class="result-card">
+                    <h3>Inferred Soil Type</h3>
+                    <span id="predictedType" class="highlight"></span>
+                </div>
+
+                <div class="result-card">
+                    <h3>Recommended Crop</h3>
+                    <span id="predictedCrop" class="highlight-secondary"></span>
+                    <p>Confidence: <span id="confidenceScore"></span>%</p>
+                </div>
+
+                <div id="probabilities" class="probabilities"></div>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
